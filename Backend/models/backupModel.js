@@ -22,7 +22,10 @@ export const restoreAll = async (data) => {
     try {
         await conn.beginTransaction();
         for (const t of ['attendance', 'employees', 'sales', 'notifications', 'settings']) await conn.query(`DELETE FROM ${t}`);
-        await copyRows(conn, 'employees', data.employees);
+        const employees = data.employees.map((employee) => Object.fromEntries(
+            Object.entries(employee).filter(([key]) => key !== 'allowance')
+        ));
+        await copyRows(conn, 'employees', employees);
         await copyRows(conn, 'users', (data.accounts || []).map(({ id, ...rest }) => rest));
         await copyRows(conn, 'attendance', data.attendance);
         await copyRows(conn, 'sales', data.sales);

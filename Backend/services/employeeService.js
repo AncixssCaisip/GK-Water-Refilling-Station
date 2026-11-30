@@ -8,14 +8,13 @@ const clean = (b) => ({
     name: (b.name || '').trim(),
     position: (b.position || '').trim(),
     basic_salary: parseFloat(b.basic_salary) || 0,
-    allowance: parseFloat(b.allowance) || 0,
     commission: parseFloat(b.commission) || 0,
     status: b.status === 'Inactive' ? 'Inactive' : 'Active',
 });
 
 const validate = (e) => {
     if (!e.name || !e.position) throw new AppError('Name and position are required.');
-    if (e.basic_salary < 0 || e.allowance < 0 || e.commission < 0) throw new AppError('Amounts cannot be negative.');
+    if (e.basic_salary < 0 || e.commission < 0) throw new AppError('Amounts cannot be negative.');
 };
 
 // username + password + role of the employee account

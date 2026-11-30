@@ -75,7 +75,6 @@ export const calculatePayroll = async (period_start, period_end) => {
     const expectedHours = periodDays * hours
 
     const periodSalary    = (e.basic_salary / workdays) * periodDays
-    const periodAllowance = (e.allowance    / workdays) * periodDays
 
     // For drivers — commission comes from deliveries, not from employee commission field
     let periodCommission
@@ -92,7 +91,7 @@ export const calculatePayroll = async (period_start, period_end) => {
     const advanceRow   = advances.find((a) => a.employee_id === e.id)
     const cash_advance = advanceRow ? Number(advanceRow.total) : 0
 
-    const net = Math.round((periodSalary + periodAllowance + periodCommission - deduction - cash_advance) * 100) / 100
+    const net = Math.round((periodSalary + periodCommission - deduction - cash_advance) * 100) / 100
 
     return {
       employee_id: e.id,
@@ -100,7 +99,6 @@ export const calculatePayroll = async (period_start, period_end) => {
       name:        e.name,
       role:        e.role || 'employee',
       basic:       Math.round(periodSalary    * 100) / 100,
-      allowance:   Math.round(periodAllowance * 100) / 100,
       commission:  Math.round(periodCommission * 100) / 100,
       deduction,
       cash_advance,
@@ -130,9 +128,9 @@ export const calculatePayroll = async (period_start, period_end) => {
   // Save payroll items
   for (const r of rows) {
     await pool.query(
-      `INSERT INTO payroll_items (period_id, emp_code, name, basic, allowance, commission, deduction, cash_advance, net)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [periodId, r.id, r.name, r.basic, r.allowance, r.commission, r.deduction, r.cash_advance, r.net]
+      `INSERT INTO payroll_items (period_id, emp_code, name, basic, commission, deduction, cash_advance, net)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [periodId, r.id, r.name, r.basic, r.commission, r.deduction, r.cash_advance, r.net]
     )
   }
 

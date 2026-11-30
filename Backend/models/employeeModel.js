@@ -1,7 +1,7 @@
 import pool from '../config/db.js';
 import * as userModel from './userModel.js';
 
-const SELECT = `SELECT e.id, e.emp_code, e.name, e.position, e.basic_salary, e.allowance, e.commission, e.status, u.username, u.role
+const SELECT = `SELECT e.id, e.emp_code, e.name, e.position, e.basic_salary, e.commission, e.status, u.username, u.role
                  FROM employees e LEFT JOIN users u ON u.employee_id = e.id`;
 
 export const fetch = async () => {
@@ -25,8 +25,8 @@ export const insert = async (e, account) => {
     try {
         await conn.beginTransaction();
         const [result] = await conn.query(
-            "INSERT INTO employees(name, position, basic_salary, allowance, commission, status) VALUES (?, ?, ?, ?, ?, ?)",
-            [e.name, e.position, e.basic_salary, e.allowance, e.commission, e.status]
+            "INSERT INTO employees(name, position, basic_salary, commission, status) VALUES (?, ?, ?, ?, ?)",
+            [e.name, e.position, e.basic_salary, e.commission, e.status]
         );
         await conn.query("UPDATE employees SET emp_code = CONCAT('GK-', LPAD(id, 3, '0')) WHERE id = ?", [result.insertId]);
         await userModel.insert({ name: e.name, username: account.username, password_hash: account.password_hash, role: account.role || 'employee', employee_id: result.insertId }, conn);
@@ -42,8 +42,8 @@ export const insert = async (e, account) => {
 
 export const update = async (e) => {
     const [result] = await pool.query(
-        "UPDATE employees SET name = ?, position = ?, basic_salary = ?, allowance = ?, commission = ?, status = ? WHERE id = ?",
-        [e.name, e.position, e.basic_salary, e.allowance, e.commission, e.status, e.id]
+        "UPDATE employees SET name = ?, position = ?, basic_salary = ?, commission = ?, status = ? WHERE id = ?",
+        [e.name, e.position, e.basic_salary, e.commission, e.status, e.id]
     );
     await pool.query("UPDATE users SET name = ? WHERE employee_id = ?", [e.name, e.id]);
     return result.affectedRows;
