@@ -52,4 +52,4 @@ app.use((err, _req, res, _next) => {
 })
 
 const PORT = process.env.PORT || 5000
-app.listen(PORT, () => console.log(`Backend running on http://localhost:5000/`))
+app.listen(PORT, () => console.log(`listening to port http://localhost:5000/`))
