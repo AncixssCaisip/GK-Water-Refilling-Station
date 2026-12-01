@@ -2,16 +2,13 @@ import './Profile.css'
 import { useState } from 'react'
 
 
-const API = '/api/customer'
-
-
 function serverDown() {
   throw new Error('Cannot reach the server. Start the backend first.')
 }
 
 
-async function request(path, method, body) {
-  const res = await fetch(API + path, {
+async function request(customerId, path, method, body) {
+  const res = await fetch(`/api/customer/${customerId}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -80,7 +77,7 @@ function Profile({ customer: c, setCustomer, showMessage }) {
         canvas.width = canvas.height = size
         canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size)
         try {
-          setCustomer(await request('/photo', 'PUT', { photo: canvas.toDataURL('image/jpeg', 0.8) }))
+          setCustomer(await request(c.id, '/photo', 'PUT', { photo: canvas.toDataURL('image/jpeg', 0.8) }))
           showMessage({ text: 'Your photo was changed.', type: 'success' })
         } catch (err) {
           showMessage({ text: err.message, type: 'error' })
@@ -95,7 +92,7 @@ function Profile({ customer: c, setCustomer, showMessage }) {
   async function saveEdit(e) {
     e.preventDefault()
     try {
-      setCustomer(await request('', 'PUT', edit))
+      setCustomer(await request(c.id, '', 'PUT', edit))
       close()
       showMessage({ text: 'Your profile was updated.', type: 'success' })
     } catch (err) {
@@ -109,7 +106,7 @@ function Profile({ customer: c, setCustomer, showMessage }) {
     if (pw.next.length < 8) return setModalError('Use a password with at least 8 characters.')
     if (pw.next !== pw.again) return setModalError('The new passwords do not match.')
     try {
-      await request('/password', 'PUT', { current: pw.current, next: pw.next })
+      await request(c.id, '/password', 'PUT', { current: pw.current, next: pw.next })
       close()
       showMessage({ text: 'Your password was changed.', type: 'success' })
     } catch (err) {

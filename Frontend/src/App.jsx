@@ -72,15 +72,16 @@ function CustomerApp({ user, onLogout }) {
   const [message, setMessage] = useState({})
 
   useEffect(() => {
-    fetch('/api/customer')
+    fetch(`/api/customer/${user.id}`)
+      .catch(() => { throw new Error('Cannot reach the server. Start the backend first.') })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(data.message || 'Unable to load customer details.')
         return data
       })
       .then(setCustomer)
-      .catch(() => setMessage({ text: 'Cannot reach the server. Start the backend first.', type: 'error' }))
-  }, [])
+      .catch((err) => setMessage({ text: err.message, type: 'error' }))
+  }, [user.id])
 
   function go(next) { setMessage({}); setPage(next) }
 

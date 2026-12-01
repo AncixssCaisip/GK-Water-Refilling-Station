@@ -1,26 +1,24 @@
 // MODEL: customer data — reads and writes to MySQL
 import db from '../db.js'
 
-const CUSTOMER_ID = 1 // single-customer system
-
-export async function getCustomer() {
-  const [rows] = await db.query('SELECT * FROM customers WHERE id = ?', [CUSTOMER_ID])
+export async function getCustomer(customerId) {
+  const [rows] = await db.query('SELECT * FROM customers WHERE id = ?', [customerId])
   return rows[0]
 }
 
-export async function updateInfo({ name, phone, address }) {
+export async function updateInfo(customerId, { name, phone, address }) {
   await db.query(
     'UPDATE customers SET name = ?, phone = ?, address = ? WHERE id = ?',
-    [name, phone, address, CUSTOMER_ID]
+    [name, phone, address, customerId]
   )
-  return getCustomer()
+  return getCustomer(customerId)
 }
 
-export async function updatePhoto(photo) {
-  await db.query('UPDATE customers SET photo = ? WHERE id = ?', [photo, CUSTOMER_ID])
-  return getCustomer()
+export async function updatePhoto(customerId, photo) {
+  await db.query('UPDATE customers SET photo = ? WHERE id = ?', [photo, customerId])
+  return getCustomer(customerId)
 }
 
-export async function updatePassword(password) {
-  await db.query('UPDATE customers SET password = ? WHERE id = ?', [password, CUSTOMER_ID])
+export async function updatePassword(customerId, password) {
+  await db.query('UPDATE customers SET password = ? WHERE id = ?', [password, customerId])
 }
